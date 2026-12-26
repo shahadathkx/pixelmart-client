@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { GoogleLoginButton } from "@/components/google-login-button";
 import { AuthCard, errorMessage, fieldClass } from "@/components/auth-form-shared";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
@@ -58,6 +59,12 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           {pending ? "Logging in…" : "Log in"}
         </button>
       </form>
+      <div className="my-5 flex items-center gap-3 text-xs text-[var(--ink-soft)]">
+        <span className="h-px flex-1 bg-[var(--line)]" />
+        OR
+        <span className="h-px flex-1 bg-[var(--line)]" />
+      </div>
+      <GoogleLoginButton redirectTo={redirectTo} />
       <p className="mt-5 text-center text-sm text-[var(--ink-soft)]">
         New to PixelMart?{" "}
         <Link
