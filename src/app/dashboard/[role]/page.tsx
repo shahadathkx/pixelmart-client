@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { RoleGuard } from "@/components/auth-guard";
+
+const dashboards = {
+  buyer: {
+    title: "Buyer dashboard",
+    description: "Keep track of your purchases and discover your next favorite digital find.",
+  },
+  seller: {
+    title: "Seller dashboard",
+    description: "Manage your shop and share your latest work with the PixelMart community.",
+  },
+  admin: {
+    title: "Admin dashboard",
+    description: "Your PixelMart marketplace overview.",
+  },
+} as const;
+
+type DashboardRole = keyof typeof dashboards;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ role: string }>;
+}): Promise<Metadata> {
+  const { role } = await params;
+  const dashboard = dashboards[role as DashboardRole];
+  if (!dashboard) return { title: "Dashboard" };
+  return { title: dashboard.title };
+}
+
+export default async function DashboardRolePage({
+  params,
+}: {
+  params: Promise<{ role: string }>;
+}) {
+  const { role } = await params;
+  const dashboardRole = role as DashboardRole;
+  const dashboard = dashboards[dashboardRole];
+  if (!dashboard) notFound();
+  const { title, description } = dashboard;
+
+  return (
+    <RoleGuard roles={[dashboardRole]}>
+      <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-8 md:py-24">
+        <p className="section-eyebrow">Your PixelMart space</p>
+        <h1 className="section-title">{title}</h1>
+        <p className="mt-5 max-w-xl leading-7 text-[var(--ink-soft)]">{description}</p>
+      </section>
+    </RoleGuard>
+  );
+}
