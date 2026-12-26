@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/auth-redirect";
 import { Brand } from "@/components/brand";
 
 const publicLinks = [
@@ -32,7 +33,7 @@ export function Navbar() {
       ).detail;
       router.push(
         status === 401
-          ? `/login?callbackUrl=${encodeURIComponent(returnTo)}`
+          ? `/login?redirect=${encodeURIComponent(returnTo)}`
           : "/unauthorized",
       );
     }
@@ -84,7 +85,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2.5 lg:flex">
           {!isPending && session ? (
             <>
-              <Link href="/dashboard" className="pm-button pm-button-outline">
+              <Link href={getDashboardPath(role)} className="pm-button pm-button-outline">
                 {dashboardLabel(role)}
               </Link>
               <button
@@ -168,7 +169,7 @@ export function Navbar() {
               {!isPending && session ? (
                 <>
                   <Link
-                    href="/dashboard"
+                    href={getDashboardPath(role)}
                     onClick={() => setMenuOpen(false)}
                     className="pm-button pm-button-outline flex-1"
                   >
