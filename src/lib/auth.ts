@@ -5,13 +5,12 @@ import { mongoClient } from "@/lib/mongodb";
 
 const authUrl = process.env.BETTER_AUTH_URL;
 const authSecret = process.env.BETTER_AUTH_SECRET;
-const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
-if (!authUrl || !authSecret || !appUrl || !googleClientId || !googleClientSecret) {
+if (!authUrl || !authSecret || !googleClientId || !googleClientSecret) {
   throw new Error(
-    "BETTER_AUTH_URL, BETTER_AUTH_SECRET, NEXT_PUBLIC_APP_URL, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET must be configured.",
+    "BETTER_AUTH_URL, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET must be configured.",
   );
 }
 
@@ -20,10 +19,14 @@ const createAuth = () =>
     appName: "PixelMart",
     baseURL: authUrl,
     secret: authSecret,
-    trustedOrigins: [appUrl],
+    trustedOrigins: [process.env.NEXT_PUBLIC_APP_URL].filter(
+      (origin): origin is string => Boolean(origin),
+    ),
     database: mongodbAdapter(mongoClient.db(), { client: mongoClient }),
     emailAndPassword: {
       enabled: true,
+      requireEmailVerification: false,
+      minPasswordLength: 6,
     },
     socialProviders: {
       google: {
@@ -42,6 +45,14 @@ const createAuth = () =>
           type: "string",
           defaultValue: "active",
           input: false,
+        },
+        phone: {
+          type: "string",
+          required: false,
+        },
+        bio: {
+          type: "string",
+          required: false,
         },
       },
     },
