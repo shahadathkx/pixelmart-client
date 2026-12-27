@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/product-card";
 import { apiFetch } from "@/lib/api";
@@ -54,9 +54,11 @@ function recommendationsFrom(data: unknown): Recommendation[] {
 }
 
 export function AiAssistant() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<Recommendation[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +69,7 @@ export function AiAssistant() {
     }
 
     setLoading(true);
+    setError(null);
     setRecommendations(null);
     try {
       const response = await apiFetch<unknown>(
@@ -78,7 +81,8 @@ export function AiAssistant() {
       setRecommendations(recommendationsFrom(response.data));
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Something went wrong while finding recommendations.";
-      toast.error(message);
+      setError(message);
+      toast.error("We couldn’t find recommendations right now. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -94,7 +98,7 @@ export function AiAssistant() {
         </p>
       </header>
 
-      <form onSubmit={submit} className="mx-auto mt-8 max-w-3xl rounded-3xl border border-[var(--line)] bg-white p-3 shadow-[0_16px_50px_rgba(21,34,56,0.08)] sm:p-4">
+      <form ref={formRef} onSubmit={submit} className="mx-auto mt-8 max-w-3xl rounded-3xl border border-[var(--line)] bg-white p-3 shadow-[0_16px_50px_rgba(21,34,56,0.08)] sm:p-4">
         <label htmlFor="ai-product-prompt" className="sr-only">Describe the product you need</label>
         <textarea
           id="ai-product-prompt"
@@ -128,9 +132,45 @@ export function AiAssistant() {
         ))}
       </section>
 
-      <section aria-live="polite" className="mx-auto mt-12 max-w-6xl">
-        {loading ? <p className="text-center text-sm text-[var(--ink-soft)]">Looking for matching products…</p> : null}
-        {!loading && recommendations && recommendations.length > 0 ? (
+      <section aria-live="polite" aria-busy={loading} className="mx-auto mt-12 max-w-6xl">
+        {loading ? (
+          <div role="status" aria-label="Finding product recommendations" className="space-y-5">
+            <div className="flex items-center justify-center gap-3 text-sm font-medium text-[var(--primary)]">
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--line)] border-t-[var(--primary)]" />
+              Thinking about your request and finding a good fit…
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((item) => <div key={item} className="animate-pulse rounded-2xl border border-[var(--line)] bg-white p-3">
+                <div className="aspect-[4/3] rounded-xl bg-[var(--surface-muted)]" />
+                <div className="mt-4 h-4 w-2/3 rounded bg-[var(--surface-muted)]" />
+                <div className="mt-3 h-3 w-full rounded bg-[var(--surface-muted)]" />
+                <div className="mt-2 h-3 w-4/5 rounded bg-[var(--surface-muted)]" />
+              </div>)}
+            </div>
+          </div>
+        ) : error ? (
+          <div role="alert" className="mx-auto max-w-2xl rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center">
+            <span aria-hidden="true" className="text-3xl">✦</span>
+            <h2 className="mt-2 font-[family-name:var(--font-heading)] text-xl font-semibold">We hit a small snag</h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">Your prompt is safe. Please try again in a moment.</p>
+            <p className="mt-2 break-words text-xs text-[var(--ink-soft)]">{error}</p>
+            <button type="button" onClick={() => formRef.current?.requestSubmit()} className="pm-button pm-button-outline mt-4">
+              Try again
+            </button>
+          </div>
+        ) : recommendations === null ? (
+          <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-[var(--line)] bg-white px-6 py-12 text-center">
+            <span aria-hidden="true" className="text-4xl">✦</span>
+            <h2 className="mt-3 font-[family-name:var(--font-heading)] text-xl font-semibold">Your next great find starts with an idea</h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">Add a few details above, or choose an example prompt to get started.</p>
+          </div>
+        ) : recommendations.length === 0 ? (
+          <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-[var(--line)] bg-white px-6 py-12 text-center">
+            <span aria-hidden="true" className="text-4xl">⌕</span>
+            <h2 className="mt-3 font-[family-name:var(--font-heading)] text-xl font-semibold">No matches just yet</h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">Try adding a style, file type, or intended use to your prompt.</p>
+          </div>
+        ) : (
           <>
             <div className="mb-5 text-center">
               <p className="section-eyebrow">Picked for your prompt</p>
@@ -148,7 +188,7 @@ export function AiAssistant() {
               ))}
             </div>
           </>
-        ) : null}
+        )}
       </section>
     </div>
   );
