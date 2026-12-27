@@ -51,7 +51,7 @@ function validateProductFile(file: File) {
   if (file.size === 0) throw new Error("The product file is empty.");
 }
 
-async function uploadProductFile(file: File): Promise<string> {
+async function uploadProductFile(file: File, onProgress: (progress: number) => void): Promise<string> {
   const response = await apiFetch<unknown>("/api/uploads/signed-url", {
     method: "POST",
     body: JSON.stringify({
@@ -75,13 +75,27 @@ async function uploadProductFile(file: File): Promise<string> {
   }
   const target = new URL(uploadUrl);
   if (target.protocol !== "https:") throw new Error("The upload service returned an insecure URL.");
-  const uploaded = await fetch(target, {
-    method: "PUT",
-    body: file,
-    credentials: "omit",
-    headers: { "Content-Type": file.type || "application/octet-stream", ...headers },
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", target.toString());
+    request.withCredentials = false;
+    const signedContentType = Object.entries(headers).find(([name]) => name.toLowerCase() === "content-type")?.[1];
+    request.setRequestHeader("Content-Type", signedContentType ?? (file.type || "application/octet-stream"));
+    Object.entries(headers)
+      .filter(([name]) => name.toLowerCase() !== "content-type")
+      .forEach(([name, value]) => request.setRequestHeader(name, value));
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+    });
+    request.addEventListener("load", () => {
+      if (request.status >= 200 && request.status < 300) resolve();
+      else reject(new Error(`Product upload failed with status ${request.status}.`));
+    });
+    request.addEventListener("error", () => reject(new Error("The secure upload connection failed.")));
+    request.addEventListener("abort", () => reject(new Error("The product upload was canceled.")));
+    request.send(file);
   });
-  if (!uploaded.ok) throw new Error(`Product upload failed with status ${uploaded.status}.`);
+  onProgress(100);
   return fileUrl;
 }
 
@@ -107,6 +121,8 @@ export function SellerProductForm() {
   const [previewsPending, setPreviewsPending] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -179,7 +195,10 @@ export function SellerProductForm() {
 
     setPending(true);
     try {
-      const fileUrl = await uploadProductFile(file);
+      setUploadingFile(true);
+      setUploadProgress(0);
+      const fileUrl = await uploadProductFile(file, setUploadProgress);
+      setUploadingFile(false);
       const response = await apiFetch<unknown>("/api/seller/products", {
         method: "POST",
         body: JSON.stringify({
@@ -206,6 +225,7 @@ export function SellerProductForm() {
       toast.error(cause instanceof Error ? cause.message : "Unable to submit your product.");
     } finally {
       setPending(false);
+      setUploadingFile(false);
     }
   }
 
@@ -305,10 +325,23 @@ export function SellerProductForm() {
 
         <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-5">
           <button type="submit" disabled={pending || thumbnailPending || previewsPending || Boolean(categoryError) || categories.length === 0} className="pm-button pm-button-primary">
-            {pending ? "Submitting…" : "Submit for approval"}
+            {uploadingFile ? "Uploading file…" : pending ? "Saving product…" : "Submit for approval"}
           </button>
           <span className="text-xs text-[var(--ink-soft)]">New products are saved with Pending status for review.</span>
         </div>
+        {uploadingFile ? <div role="status" aria-label="Uploading private product file" className="space-y-2">
+          <div className="flex justify-between text-xs text-[var(--ink-soft)]"><span>Secure file upload</span><span>{uploadProgress}%</span></div>
+          <div
+            role="progressbar"
+            aria-label="Product file upload progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={uploadProgress}
+            className="h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]"
+          >
+            <div className="h-full rounded-full bg-[var(--primary)] transition-[width]" style={{ width: `${uploadProgress}%` }} />
+          </div>
+        </div> : null}
       </form>
     </div>
   );
