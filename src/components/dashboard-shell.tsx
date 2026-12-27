@@ -37,7 +37,16 @@ function dashboardLinks(role: DashboardRole, userId: string): DashboardLink[] {
       ...(userId ? [{ href: `/sellers/${encodeURIComponent(userId)}`, label: "Public profile" }] : []),
     ];
   }
-  return [overview];
+  return [
+    overview,
+    { href: "/dashboard/admin/users", label: "Users" },
+    { href: "/dashboard/admin/sellers", label: "Sellers" },
+    { href: "/dashboard/admin/products", label: "Products" },
+    { href: "/dashboard/admin/orders", label: "Orders" },
+    { href: "/dashboard/admin/payments", label: "Payments" },
+    { href: "/dashboard/admin/reviews", label: "Reviews" },
+    { href: "/dashboard/admin/categories", label: "Categories" },
+  ];
 }
 
 function pageTitle(pathname: string, role: DashboardRole) {

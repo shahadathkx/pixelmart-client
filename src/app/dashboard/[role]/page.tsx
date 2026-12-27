@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { RoleGuard } from "@/components/auth-guard";
 import { BuyerOverview } from "@/components/buyer-overview";
 import { SellerOverview } from "@/components/seller-overview";
+import { AdminOverview } from "@/components/admin-overview";
 import { SellerDashboardGuard } from "@/components/seller-dashboard-guard";
 
 const dashboards = {
@@ -52,6 +53,8 @@ export default async function DashboardRolePage({
     <BuyerOverview />
   ) : dashboardRole === "seller" ? (
     <SellerOverview />
+  ) : dashboardRole === "admin" ? (
+    <AdminOverview />
   ) : (
       <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-8 md:py-24">
         <p className="section-eyebrow">Your PixelMart space</p>
