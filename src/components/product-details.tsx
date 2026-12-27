@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { ProductReviews } from "@/components/product-reviews";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
@@ -30,14 +31,12 @@ function ProductActions({ product }: { product: Product }) {
   const router = useRouter();
   const { user, role, isPending } = useAuth();
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
 
   if (role === "seller" && user?.id === product.sellerId) return null;
 
   async function perform(action: "buy" | "cart" | "wishlist" | "compare") {
-    setMessage("");
     if (isPending) {
-      setMessage("Checking your account. Please try again in a moment.");
+      toast.info("Checking your account. Please try again in a moment.");
       return;
     }
     if (!user) {
@@ -45,20 +44,23 @@ function ProductActions({ product }: { product: Product }) {
       router.push(`/login?redirect=${encodeURIComponent(currentUrl)}`);
       return;
     }
+    if (action === "buy") {
+      router.push(`/checkout?productId=${encodeURIComponent(product.id)}`);
+      return;
+    }
 
     const endpoints = {
-      buy: "/api/orders",
       cart: "/api/cart",
       wishlist: "/api/wishlist",
       compare: "/api/compare",
     } as const;
     const labels = {
-      buy: "Purchase request submitted.",
       cart: "Added to cart.",
       wishlist: "Added to wishlist.",
       compare: "Added to compare list.",
     } as const;
     setBusyAction(action);
+    const actionToast = toast.loading("Updating your account...");
     try {
       await apiFetch<unknown>(
         endpoints[action],
@@ -67,10 +69,11 @@ function ProductActions({ product }: { product: Product }) {
           body: JSON.stringify({ productId: product.id }),
         },
       );
-      setMessage(labels[action]);
+      toast.success(labels[action]);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to complete this action.");
+      toast.error(error instanceof Error ? error.message : "Unable to complete this action.");
     } finally {
+      toast.dismiss(actionToast);
       setBusyAction(null);
     }
   }
@@ -106,7 +109,6 @@ function ProductActions({ product }: { product: Product }) {
           {busyAction === "compare" ? "Adding..." : "Compare"}
         </button>
       </div>
-      {message ? <p role="status" className="mt-3 text-sm text-[var(--ink-soft)]">{message}</p> : null}
     </div>
   );
 }

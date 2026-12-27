@@ -20,11 +20,12 @@ export function recordsFrom(data: unknown, keys: string[]): Record<string, unkno
       return value;
     }
     if (!isJsonRecord(value)) break;
+    const record = value;
     const nextKey = [...keys, "items", "results", "products", "data"].find(
-      (key) => value[key] !== undefined && value[key] !== null,
+      (key) => record[key] !== undefined && record[key] !== null,
     );
     if (!nextKey) break;
-    value = value[nextKey];
+    value = record[nextKey];
   }
   throw new Error("The API returned an unexpected list response.");
 }
