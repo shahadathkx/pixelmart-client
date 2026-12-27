@@ -70,8 +70,14 @@ function imageValue(record: JsonRecord, ...keys: string[]): string | undefined {
   const value = firstValue(record, ...keys);
   if (typeof value === "string") return value;
   if (Array.isArray(value)) {
-    const first = value.find((entry) => typeof entry === "string");
-    return typeof first === "string" ? first : undefined;
+    for (const entry of value) {
+      if (typeof entry === "string") return entry;
+      if (isRecord(entry)) {
+        const nested = firstValue(entry, "url", "src", "secure_url", "image");
+        if (typeof nested === "string") return nested;
+      }
+    }
+    return undefined;
   }
   if (isRecord(value)) {
     const nested = firstValue(value, "url", "src", "secure_url");
@@ -105,7 +111,7 @@ export async function fetchApiList<T>(
   keys: string[],
   normalize: (record: JsonRecord, index: number) => T,
 ): Promise<T[]> {
-  const response = await apiFetch<unknown>(path);
+  const response = await apiFetch<unknown>(path, {}, { auth: false });
   if (!response.success) {
     throw new Error(response.message);
   }
@@ -126,7 +132,15 @@ export function normalizeProduct(record: JsonRecord, index: number): Product {
     id: requiredText(record, ["id", "_id", "slug"], `product id (${index + 1})`),
     name: requiredText(record, ["name", "title"], "product name"),
     category: displayText(firstValue(record, "category", "categoryName", "type")) ?? "Digital asset",
-    thumbnail: imageValue(record, "thumbnail", "thumbnailUrl", "image", "coverImage", "previewImage", "images"),
+    thumbnail: imageValue(
+      record,
+      "thumbnail",
+      "thumbnailUrl",
+      "image",
+      "coverImage",
+      "previewImage",
+      "previews",
+    ),
     price,
     discountPrice: numericValue(
       firstValue(record, "discountPrice", "discountedPrice", "salePrice"),
@@ -147,7 +161,9 @@ export function normalizeCreator(record: JsonRecord, index: number): Creator {
     name: requiredText(record, ["name", "displayName", "username"], "creator name"),
     avatar: imageValue(record, "avatar", "image", "photo", "profileImage"),
     bio: displayText(firstValue(record, "bio", "description", "tagline")),
-    productsCount: numericValue(firstValue(record, "productsCount", "productCount", "totalProducts")),
+    productsCount: numericValue(
+      firstValue(record, "productsCount", "productCount", "totalProducts", "approvedProductCount"),
+    ),
     rating,
   };
 }

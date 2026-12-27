@@ -3,6 +3,7 @@
 import { useApiList } from "@/hooks/use-api-list";
 import { normalizeReview, type CustomerReview } from "@/lib/home-data";
 import { CardGridSkeleton, HomeSectionEmpty, HomeSectionError } from "@/components/home-data-state";
+import { Reveal } from "@/components/reveal";
 
 const reviewKeys = ["reviews"];
 
@@ -20,7 +21,7 @@ function ReviewStars({ rating }: { rating: number }) {
 
 export function CustomerReviews() {
   const { items, isLoading, error, retry } = useApiList<CustomerReview>(
-    "/reviews?limit=8",
+    "/api/reviews/latest?limit=8",
     reviewKeys,
     normalizeReview,
   );
@@ -28,10 +29,10 @@ export function CustomerReviews() {
   return (
     <section className="border-y border-[var(--line)] bg-white/55">
       <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-        <div className="mb-8 md:mb-10">
+        <Reveal className="mb-8 md:mb-10">
           <p className="section-eyebrow">Good words from good people</p>
           <h2 className="section-title">Made with care. Loved in real life.</h2>
-        </div>
+        </Reveal>
 
         {isLoading ? (
           <CardGridSkeleton count={4} variant="review" />
@@ -41,8 +42,9 @@ export function CustomerReviews() {
           <HomeSectionEmpty label="Customer reviews" />
         ) : (
           <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {items.slice(0, 8).map((review) => (
-              <article key={review.id} className="pm-card h-full p-5 sm:p-6">
+            {items.slice(0, 8).map((review, index) => (
+              <Reveal key={review.id} delay={index * 0.04}>
+              <article className="pm-card h-full p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <ReviewStars rating={review.rating} />
                   <span className="text-xs font-semibold text-[var(--ink-soft)]">
@@ -59,6 +61,7 @@ export function CustomerReviews() {
                   </p>
                 </div>
               </article>
+              </Reveal>
             ))}
           </div>
         )}

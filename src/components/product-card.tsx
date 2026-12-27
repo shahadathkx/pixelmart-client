@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import type { Product } from "@/lib/home-data";
 
 function formatPrice(value: number, currency: string) {
@@ -29,6 +30,7 @@ function Stars({ rating }: { rating?: number }) {
 }
 
 export function ProductCard({ product }: { product: Product }) {
+  const reduceMotion = useReducedMotion();
   const hasDiscount =
     product.discountPrice !== undefined && product.discountPrice < product.price;
   const displayPrice =
@@ -37,7 +39,11 @@ export function ProductCard({ product }: { product: Product }) {
       : product.price;
 
   return (
-    <article className="pm-card group h-full overflow-hidden p-3.5">
+    <motion.article
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="pm-card group h-full overflow-hidden p-3.5"
+    >
       <Link
         href={`/products/${encodeURIComponent(product.id)}`}
         aria-label={`View ${product.name}`}
@@ -99,6 +105,6 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
       </Link>
-    </article>
+    </motion.article>
   );
 }

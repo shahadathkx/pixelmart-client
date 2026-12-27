@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 import { SearchBar } from "@/components/search-bar";
 
 const assetTypes = [
@@ -18,7 +19,7 @@ export function HomeHero() {
         className="pointer-events-none absolute -right-36 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-[var(--accent)]/45 blur-3xl"
       />
       <div className="mx-auto grid min-h-[38rem] w-full max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.08fr_0.92fr] md:py-24">
-        <div className="max-w-2xl">
+        <Reveal className="max-w-2xl">
           <p className="section-eyebrow">Good finds. Independent minds.</p>
           <h1 className="font-[family-name:var(--font-heading)] text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-7xl">
             Discover digital assets for your next{" "}
@@ -43,9 +44,9 @@ export function HomeHero() {
               Find a new favorite in a few clicks.
             </span>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="relative mx-auto w-full max-w-[31rem]">
+        <Reveal className="relative mx-auto w-full max-w-[31rem]" delay={0.12}>
           <div className="absolute -left-7 top-10 h-24 w-24 rounded-[2rem] bg-[var(--coral)] sm:-left-10 sm:h-32 sm:w-32" />
           <div className="absolute -bottom-7 right-2 h-24 w-24 rounded-full border-[18px] border-[var(--primary)] sm:-bottom-10 sm:h-32 sm:w-32 sm:border-[24px]" />
           <div className="relative rounded-[2rem] border border-[var(--line)] bg-white/75 p-4 shadow-[0_30px_90px_rgba(21,34,56,0.12)] backdrop-blur sm:p-6">
@@ -79,7 +80,7 @@ export function HomeHero() {
               Find the right piece for your next big thing.
             </p>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

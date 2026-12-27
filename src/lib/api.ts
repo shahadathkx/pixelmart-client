@@ -16,6 +16,10 @@ export type ApiFailure = {
 
 export type ApiEnvelope<T> = ApiSuccess<T> | ApiFailure;
 
+export type ApiFetchOptions = {
+  auth?: boolean;
+};
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -96,13 +100,14 @@ async function readJson(response: Response): Promise<unknown> {
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
+  options: ApiFetchOptions = {},
 ): Promise<ApiEnvelope<T>> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!baseUrl) {
     throw new Error("NEXT_PUBLIC_API_URL must be configured.");
   }
 
-  const token = await getBearerToken();
+  const token = options.auth === false ? undefined : await getBearerToken();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);

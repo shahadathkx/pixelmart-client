@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 
 const advantages = [
   {
@@ -42,7 +43,7 @@ const steps = [
 export function WhyChoosePixelMart() {
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-      <div className="mb-8 flex flex-col justify-between gap-5 md:mb-10 md:flex-row md:items-end">
+      <Reveal className="mb-8 flex flex-col justify-between gap-5 md:mb-10 md:flex-row md:items-end">
         <div>
           <p className="section-eyebrow">A better kind of marketplace</p>
           <h2 className="section-title">Good things come from good makers.</h2>
@@ -50,10 +51,11 @@ export function WhyChoosePixelMart() {
         <p className="max-w-md text-sm leading-6 text-[var(--ink-soft)]">
           PixelMart brings useful digital work and the people behind it a little closer together.
         </p>
-      </div>
+      </Reveal>
       <div className="grid items-stretch gap-4 md:grid-cols-3">
-        {advantages.map(({ number, title, description, tone }) => (
-          <article key={number} className={`pm-card ${tone} p-6 sm:p-8`}>
+        {advantages.map(({ number, title, description, tone }, index) => (
+          <Reveal key={number} delay={index * 0.06}>
+          <article className={`pm-card ${tone} p-6 sm:p-8`}>
             <p className="text-sm font-extrabold tracking-[0.12em] text-[var(--primary)]">
               {number}
             </p>
@@ -64,6 +66,7 @@ export function WhyChoosePixelMart() {
               <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">{description}</p>
             </div>
           </article>
+          </Reveal>
         ))}
       </div>
     </section>
@@ -74,13 +77,14 @@ export function HowItWorks() {
   return (
     <section className="border-y border-[var(--line)] bg-white/55">
       <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-        <div className="mb-8 md:mb-10">
+        <Reveal className="mb-8 md:mb-10">
           <p className="section-eyebrow">Good finds, no fuss</p>
           <h2 className="section-title">Your next useful thing is three steps away.</h2>
-        </div>
+        </Reveal>
         <div className="grid items-stretch gap-4 md:grid-cols-3">
-          {steps.map(({ number, title, description }) => (
-            <article key={number} className="pm-card p-6 sm:p-8">
+          {steps.map(({ number, title, description }, index) => (
+            <Reveal key={number} delay={index * 0.06}>
+            <article className="pm-card p-6 sm:p-8">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--primary)] font-[family-name:var(--font-heading)] text-sm font-bold text-white">
                 {number}
               </span>
@@ -91,6 +95,7 @@ export function HowItWorks() {
                 <p className="mt-3 text-sm leading-6 text-[var(--ink-soft)]">{description}</p>
               </div>
             </article>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -101,7 +106,7 @@ export function HowItWorks() {
 export function BecomeASeller() {
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-      <div className="flex flex-col items-start justify-between gap-8 rounded-[1.75rem] bg-[var(--foreground)] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:px-14 md:py-12">
+      <Reveal className="flex flex-col items-start justify-between gap-8 rounded-[1.75rem] bg-[var(--foreground)] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:px-14 md:py-12">
         <div className="max-w-2xl">
           <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--accent)]">
             For independent makers
@@ -116,7 +121,7 @@ export function BecomeASeller() {
         <Link href="/become-a-seller" className="pm-button pm-button-accent shrink-0">
           Become a seller <span aria-hidden="true">→</span>
         </Link>
-      </div>
+      </Reveal>
     </section>
   );
 }

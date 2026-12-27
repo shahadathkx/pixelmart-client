@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useApiList } from "@/hooks/use-api-list";
 import { normalizeCreator, type Creator } from "@/lib/home-data";
 import { CardGridSkeleton, HomeSectionEmpty, HomeSectionError } from "@/components/home-data-state";
+import { Reveal } from "@/components/reveal";
 
 const creatorKeys = ["creators"];
 
@@ -18,14 +19,14 @@ function initials(name: string) {
 
 export function FeaturedCreators() {
   const { items, isLoading, error, retry } = useApiList<Creator>(
-    "/creators?featured=true&limit=6",
+    "/api/sellers/featured?limit=6",
     creatorKeys,
     normalizeCreator,
   );
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-      <div className="mb-8 flex flex-col justify-between gap-5 md:mb-10 md:flex-row md:items-end">
+      <Reveal className="mb-8 flex flex-col justify-between gap-5 md:mb-10 md:flex-row md:items-end">
         <div>
           <p className="section-eyebrow">Meet the makers</p>
           <h2 className="section-title">Creators worth a closer look.</h2>
@@ -33,7 +34,7 @@ export function FeaturedCreators() {
         <p className="max-w-md text-sm leading-6 text-[var(--ink-soft)]">
           Get to know the independent minds behind the work you love.
         </p>
-      </div>
+      </Reveal>
 
       {isLoading ? (
         <CardGridSkeleton count={6} variant="creator" />
@@ -43,8 +44,9 @@ export function FeaturedCreators() {
         <HomeSectionEmpty label="Featured creators" />
       ) : (
         <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.slice(0, 6).map((creator) => (
-            <article key={creator.id} className="pm-card h-full items-center p-6 text-center">
+          {items.slice(0, 6).map((creator, index) => (
+            <Reveal key={creator.id} delay={index * 0.045}>
+            <article className="pm-card h-full items-center p-6 text-center">
               <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[var(--surface-muted)] shadow-sm">
                 {creator.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element -- API image hosts are dynamic.
@@ -81,6 +83,7 @@ export function FeaturedCreators() {
                 Visit creator
               </Link>
             </article>
+            </Reveal>
           ))}
         </div>
       )}
