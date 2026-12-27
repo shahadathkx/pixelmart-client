@@ -10,7 +10,7 @@ const quickLinks = [
 export function Footer() {
   return (
     <footer className="mt-auto bg-[var(--foreground)] text-white">
-      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8 md:py-16">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr] md:gap-8 md:py-16">
         <div className="max-w-sm">
           <Brand light />
           <p className="mt-5 max-w-xs text-sm leading-6 text-white/70">
@@ -71,30 +71,6 @@ export function Footer() {
           >
             support@pixelmart.com
           </a>
-        </div>
-
-        <div>
-          <h2 className="font-[family-name:var(--font-heading)] text-sm font-bold">
-            The fine print
-          </h2>
-          <ul className="mt-4 space-y-3">
-            <li>
-              <Link
-                href="/privacy"
-                className="pm-link text-sm text-white/70 transition-colors hover:text-white"
-              >
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/terms"
-                className="pm-link text-sm text-white/70 transition-colors hover:text-white"
-              >
-                Terms
-              </Link>
-            </li>
-          </ul>
         </div>
       </div>
 
