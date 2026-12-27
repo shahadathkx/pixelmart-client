@@ -19,6 +19,10 @@ const dashboards = {
 
 type DashboardRole = keyof typeof dashboards;
 
+export function generateStaticParams() {
+  return Object.keys(dashboards).map((role) => ({ role }));
+}
+
 export async function generateMetadata({
   params,
 }: {
