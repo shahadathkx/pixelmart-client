@@ -12,6 +12,7 @@ const publicLinks = [
   { href: "/explore", label: "Explore Products" },
   { href: "/cart", label: "Cart" },
   { href: "/wishlist", label: "Wishlist" },
+  { href: "/compare", label: "Compare" },
   { href: "/become-a-seller", label: "Become a Seller" },
 ];
 

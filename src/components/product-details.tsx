@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ProductReviews } from "@/components/product-reviews";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
+import { normalizeCommerceItems } from "@/lib/commerce-data";
 import { normalizeProduct, type Product } from "@/lib/home-data";
 
 function formatPrice(value: number, currency: string) {
@@ -62,6 +63,17 @@ function ProductActions({ product }: { product: Product }) {
     setBusyAction(action);
     const actionToast = toast.loading("Updating your account...");
     try {
+      if (action === "compare") {
+        const current = await apiFetch<unknown>("/api/compare?limit=3");
+        if (!current.success) throw new Error(current.message);
+        const compared = normalizeCommerceItems(current.data, ["items", "products", "compareItems"]);
+        if (
+          compared.length >= 3 &&
+          !compared.some((item) => item.product.id === product.id)
+        ) {
+          throw new Error("You can compare up to 3 products at a time.");
+        }
+      }
       await apiFetch<unknown>(
         endpoints[action],
         {
