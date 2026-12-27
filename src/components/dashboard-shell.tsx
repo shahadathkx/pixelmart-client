@@ -28,7 +28,13 @@ function dashboardLinks(role: DashboardRole, userId: string): DashboardLink[] {
   if (role === "seller") {
     return [
       overview,
-      ...(userId ? [{ href: `/sellers/${encodeURIComponent(userId)}`, label: "Public store" }] : []),
+      { href: "/dashboard/seller/products", label: "Products", exact: true },
+      { href: "/dashboard/seller/products/add", label: "Add product", exact: true },
+      { href: "/dashboard/seller/sales", label: "Sales" },
+      { href: "/dashboard/seller/earnings", label: "Earnings" },
+      { href: "/dashboard/seller/reviews", label: "Reviews" },
+      { href: "/dashboard/seller/profile", label: "Profile" },
+      ...(userId ? [{ href: `/sellers/${encodeURIComponent(userId)}`, label: "Public profile" }] : []),
     ];
   }
   return [overview];
