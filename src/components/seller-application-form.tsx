@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { AuthGuard } from "@/components/auth-guard";
 import { apiFetch } from "@/lib/api";
 import {
   sellerApplicationSchema,
@@ -16,8 +14,11 @@ type FieldErrors = Partial<Record<ApplicationField, string>>;
 const fieldClass =
   "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary)]";
 
-function SellerApplicationForm() {
-  const router = useRouter();
+export function SellerApplicationForm({
+  onSubmitted,
+}: {
+  onSubmitted: () => void;
+}) {
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -56,7 +57,7 @@ function SellerApplicationForm() {
       });
       if (!response.success) throw new Error(response.message);
       toast.success("Your seller application was submitted.");
-      router.refresh();
+      onSubmitted();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to submit your application.");
     } finally {
@@ -132,13 +133,5 @@ function SellerApplicationForm() {
         </button>
       </form>
     </div>
-  );
-}
-
-export function SellerApplicationFormRoute() {
-  return (
-    <AuthGuard roles={["buyer"]}>
-      <SellerApplicationForm />
-    </AuthGuard>
   );
 }

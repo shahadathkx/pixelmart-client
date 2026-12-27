@@ -30,3 +30,37 @@ export const sellerApplicationSchema = z.object({
 });
 
 export type SellerApplicationInput = z.infer<typeof sellerApplicationSchema>;
+
+const applicationStatusSchema = z.enum(["pending", "approved", "rejected"]);
+
+export type SellerApplicationStatus = {
+  status: z.infer<typeof applicationStatusSchema>;
+  adminNote?: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseSellerApplication(data: unknown): SellerApplicationStatus | null {
+  if (data === null || data === undefined) return null;
+  const record =
+    isRecord(data) && isRecord(data.application) ? data.application : data;
+  if (!isRecord(record)) throw new Error("The API returned an invalid application status.");
+  const rawStatus = record.status ?? record.applicationStatus;
+  const status = applicationStatusSchema.safeParse(
+    typeof rawStatus === "string" ? rawStatus.toLowerCase() : rawStatus,
+  );
+  if (!status.success) throw new Error("The API returned an unknown application status.");
+  const note =
+    record.adminNote ??
+    record.adminNotes ??
+    record.reviewNote ??
+    record.reviewComment ??
+    record.rejectionReason ??
+    record.note;
+  return {
+    status: status.data,
+    adminNote: typeof note === "string" && note.trim() ? note.trim() : undefined,
+  };
+}
