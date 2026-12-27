@@ -10,6 +10,7 @@ import { Brand } from "@/components/brand";
 const publicLinks = [
   { href: "/", label: "Home" },
   { href: "/explore", label: "Explore Products" },
+  { href: "/ai-assistant", label: "AI Assistant" },
   { href: "/cart", label: "Cart" },
   { href: "/wishlist", label: "Wishlist" },
   { href: "/compare", label: "Compare" },

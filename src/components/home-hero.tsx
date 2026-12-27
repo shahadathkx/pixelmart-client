@@ -40,6 +40,9 @@ export function HomeHero() {
             <Link href="/explore" className="pm-button pm-button-primary">
               Explore all assets <span aria-hidden="true">→</span>
             </Link>
+            <Link href="/ai-assistant" className="pm-button pm-button-outline">
+              Get AI recommendations <span aria-hidden="true">✦</span>
+            </Link>
             <span className="text-sm font-medium text-[var(--ink-soft)]">
               Find a new favorite in a few clicks.
             </span>
