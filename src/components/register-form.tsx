@@ -7,36 +7,7 @@ import { toast } from "sonner";
 import { AuthCard, errorMessage, fieldClass } from "@/components/auth-form-shared";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
-
-async function uploadPhoto(file: File) {
-  const key = process.env.NEXT_PUBLIC_IMGBB_KEY;
-  if (!key) throw new Error("Photo uploads are not configured. Use a photo URL instead.");
-
-  const body = new FormData();
-  body.set("image", file);
-  const response = await fetch(
-    `https://api.imgbb.com/1/upload?key=${encodeURIComponent(key)}`,
-    { method: "POST", body },
-  );
-  const result: unknown = await response.json();
-
-  if (
-    !response.ok ||
-    typeof result !== "object" ||
-    result === null ||
-    !("success" in result) ||
-    result.success !== true ||
-    !("data" in result) ||
-    typeof result.data !== "object" ||
-    result.data === null ||
-    !("url" in result.data) ||
-    typeof result.data.url !== "string"
-  ) {
-    throw new Error("We couldn’t upload that photo. Please try another image.");
-  }
-
-  return result.data.url;
-}
+import { uploadImageToImgbb } from "@/lib/image-upload";
 
 export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
@@ -48,7 +19,7 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
     if (!file) return;
     setPhotoPending(true);
     try {
-      setPhotoUrl(await uploadPhoto(file));
+      setPhotoUrl(await uploadImageToImgbb(file));
       toast.success("Profile photo uploaded.");
     } catch (error) {
       toast.error(errorMessage(error));
