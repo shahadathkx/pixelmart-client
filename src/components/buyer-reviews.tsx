@@ -237,7 +237,7 @@ export function BuyerReviews() {
     }
   }
 
-  const loading = reviews === null || products === null;
+  const loading = (reviews === null && !reviewError) || (products === null && !productError);
 
   return (
     <div className="space-y-8">
@@ -287,7 +287,7 @@ export function BuyerReviews() {
         </form>
       ) : null}
 
-      {!loading && !reviewError && reviews?.length === 0 ? (
+      {!loading && !reviewError && !productError && reviews?.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--line)] bg-white p-8 text-center text-sm text-[var(--ink-soft)]">
           {reviewableProducts.length ? "You haven’t written any reviews yet." : "No purchased products are available to review."}
         </p>

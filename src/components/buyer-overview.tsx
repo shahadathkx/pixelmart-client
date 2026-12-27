@@ -47,17 +47,18 @@ function itemList(value: unknown, key: string): SummaryItem[] {
     throw new Error(`The API returned an invalid ${key} list.`);
   }
   return value.map((record, index) => {
-    const id = text(firstValue(record, "id", "_id", "orderId", "productId"));
+    const id = text(firstValue(record, "id", "_id", "orderId", "productId", "downloadId"));
     const product = firstValue(record, "product", "item");
     const title =
       text(firstValue(record, "productName", "name", "title")) ??
+      text(firstValue(record, "fileName", "filename")) ??
       (isJsonRecord(product) ? text(firstValue(product, "name", "title")) : undefined);
-    if (!id || !title) throw new Error(`The API returned an incomplete ${key} item (${index + 1}).`);
+    if (!id) throw new Error(`The API returned an incomplete ${key} item (${index + 1}).`);
     const date = text(firstValue(record, "createdAt", "purchasedAt", "updatedAt", "date"));
     const url = text(firstValue(record, "downloadUrl", "url", "href"));
     return {
       id,
-      title,
+      title: title ?? (key === "downloads" ? `Download ${index + 1}` : `Order ${id}`),
       date,
       amount: number(firstValue(record, "total", "amount", "price")),
       url,
@@ -68,7 +69,9 @@ function itemList(value: unknown, key: string): SummaryItem[] {
 function overviewFrom(data: unknown): OverviewData {
   if (!isJsonRecord(data)) throw new Error("The API returned an unexpected buyer stats response.");
   const stats = isJsonRecord(data.stats) ? data.stats : data;
-  const currency = text(firstValue(stats, "currency", "currencyCode")) ?? "USD";
+  const currency = text(firstValue(stats, "currency", "currencyCode")) ??
+    text(firstValue(data, "currency", "currencyCode")) ??
+    "USD";
   const definitions = [
     { label: "Purchases", keys: ["totalPurchases", "purchasesCount", "purchaseCount", "totalOrders"] },
     { label: "Total spent", keys: ["totalSpent", "amountSpent", "spent"] },
@@ -90,8 +93,14 @@ function overviewFrom(data: unknown): OverviewData {
   return {
     currency,
     stats: summaryStats,
-    purchases: itemList(firstValue(data, "recentPurchases", "purchases"), "purchases"),
-    downloads: itemList(firstValue(data, "recentDownloads", "downloads"), "downloads"),
+    purchases: itemList(
+      firstValue(data, "recentPurchases", "purchases") ?? firstValue(stats, "recentPurchases", "purchases"),
+      "purchases",
+    ),
+    downloads: itemList(
+      firstValue(data, "recentDownloads", "downloads") ?? firstValue(stats, "recentDownloads", "downloads"),
+      "downloads",
+    ),
   };
 }
 
