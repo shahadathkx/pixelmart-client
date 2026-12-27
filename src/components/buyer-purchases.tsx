@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { isJsonRecord } from "@/lib/commerce-data";
+import { DownloadButton } from "@/components/download-button";
 
 type PurchaseProduct = {
   id: string;
@@ -244,7 +245,7 @@ export function BuyerPurchases() {
           <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-[var(--surface-muted)] text-xs uppercase tracking-wide text-[var(--ink-soft)]">
-                <tr><th className="px-5 py-4">Order ID</th><th className="px-5 py-4">Date</th><th className="px-5 py-4">Products</th><th className="px-5 py-4">Total</th><th className="px-5 py-4">Payment</th><th className="px-5 py-4">Order</th><th className="px-5 py-4"><span className="sr-only">Details</span></th></tr>
+                <tr><th className="px-5 py-4">Order ID</th><th className="px-5 py-4">Date</th><th className="px-5 py-4">Products</th><th className="px-5 py-4">Total</th><th className="px-5 py-4">Payment</th><th className="px-5 py-4">Order</th><th className="px-5 py-4">Downloads</th><th className="px-5 py-4"><span className="sr-only">Details</span></th></tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
                 {purchases.map((purchase) => (
@@ -255,6 +256,15 @@ export function BuyerPurchases() {
                     <td className="whitespace-nowrap px-5 py-4 font-semibold">{formatAmount(purchase.total, purchase.currency)}</td>
                     <td className="px-5 py-4">{purchase.paymentStatus}</td>
                     <td className="px-5 py-4">{purchase.orderStatus}</td>
+                    <td className="px-5 py-4">
+                      {purchase.products.length ? (
+                        <div className="space-y-2">
+                          {purchase.products.map((product, index) => (
+                            <div key={`${product.id}:${index}`}><DownloadButton productId={product.id} /></div>
+                          ))}
+                        </div>
+                      ) : <span className="text-[var(--ink-soft)]">—</span>}
+                    </td>
                     <td className="px-5 py-4"><button type="button" onClick={() => setSelected(purchase)} className="font-semibold text-[var(--primary)] hover:underline">Details</button></td>
                   </tr>
                 ))}
