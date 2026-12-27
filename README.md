@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PixelMart Client
 
-## Getting Started
+PixelMart is a digital-goods marketplace where buyers discover and purchase
+products from independent creators, and sellers manage their storefronts.
 
-First, run the development server:
+**Live site:** [https://pixelmart-client-ten.vercel.app](https://pixelmart-client-ten.vercel.app)
+
+## Features
+
+- Product discovery with search, category, price, rating, file-type, sorting,
+  and pagination controls.
+- Product pages with galleries, reviews, seller profiles, and buy, cart,
+  wishlist, and compare actions.
+- Cart, checkout, Stripe payment result pages, and digital downloads.
+- Buyer, seller, and admin dashboards with role-based navigation and tools.
+- Seller applications, product uploads, sales and earnings reporting.
+- AI product recommendations through the server API.
+- Responsive layouts, loading states, and accessible error and empty states.
+
+## Development
+
+```bash
+npm ci
+```
+
+Copy `.env.example` to `.env.local`, configure the values for your environment,
+then run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Useful scripts:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Backend API origin |
+| `NEXT_PUBLIC_APP_URL` | Client application origin used by authentication |
+| `BETTER_AUTH_URL` | Better Auth server origin |
+| `BETTER_AUTH_SECRET` | Better Auth signing secret |
+| `MONGODB_URI` | MongoDB connection string for authentication |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `NEXT_PUBLIC_IMGBB_KEY` | ImgBB image uploads; this key is exposed to the browser |
 
-To learn more about Next.js, take a look at the following resources:
+Never commit real credentials. Any variable prefixed with `NEXT_PUBLIC_` is
+available in the browser bundle and must not contain a server-side secret.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Main packages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js**, **React**, and **TypeScript** for the application.
+- **Better Auth** and **MongoDB** for authentication and persistence.
+- **Tailwind CSS** for responsive styling.
+- **Recharts** and **Motion** for dashboard charts and interface animation.
+- **Zod** for validation and **Sonner** for notifications.
+- **ESLint** and the React Compiler for code quality and optimization.
