@@ -3,7 +3,7 @@ import { Brand } from "@/components/brand";
 
 const quickLinks = [
   { href: "/", label: "Home" },
-  { href: "/products", label: "Explore Products" },
+  { href: "/explore", label: "Explore Products" },
   { href: "/become-a-seller", label: "Become a Seller" },
 ];
 

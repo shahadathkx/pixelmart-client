@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { Toaster } from "sonner";
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${dmSans.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Navbar />
+        <Suspense fallback={<div className="min-h-[4.75rem] border-b border-[var(--line)]" />}>
+          <Navbar />
+        </Suspense>
         <main className="flex flex-1 flex-col">{children}</main>
         <Footer />
         <Toaster position="top-right" richColors />

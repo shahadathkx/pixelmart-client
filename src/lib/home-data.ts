@@ -11,7 +11,17 @@ export type Product = {
   discountPrice?: number;
   currency: string;
   seller: string;
+  sellerId?: string;
   rating?: number;
+  description?: string;
+  shortDescription?: string;
+  images?: string[];
+  fileType?: string;
+  fileSize?: string;
+  tags: string[];
+  updatedAt?: string;
+  salesCount?: number;
+  reviewCount?: number;
 };
 
 export type Creator = {
@@ -86,6 +96,28 @@ function imageValue(record: JsonRecord, ...keys: string[]): string | undefined {
   return undefined;
 }
 
+function imageValues(record: JsonRecord, ...keys: string[]): string[] {
+  const value = firstValue(record, ...keys);
+  if (!Array.isArray(value)) {
+    const image = imageValue(record, ...keys);
+    return image ? [image] : [];
+  }
+  return value.flatMap((entry) => {
+    if (typeof entry === "string") return [entry];
+    if (!isRecord(entry)) return [];
+    const image = firstValue(entry, "url", "src", "secure_url", "image");
+    return typeof image === "string" ? [image] : [];
+  });
+}
+
+function textList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const text = displayText(entry);
+    return text ? [text] : [];
+  });
+}
+
 function requiredText(record: JsonRecord, keys: string[], label: string) {
   const value = displayText(firstValue(record, ...keys));
   if (!value) throw new Error(`The API returned an item without ${label}.`);
@@ -127,6 +159,10 @@ export function normalizeProduct(record: JsonRecord, index: number): Product {
   if (price === undefined) {
     throw new Error(`The API returned a product without a price (${index + 1}).`);
   }
+  const sellerId =
+    (isRecord(seller) &&
+      displayText(firstValue(seller, "id", "_id", "userId", "sellerId"))) ||
+    displayText(firstValue(record, "sellerId", "creatorId", "ownerId"));
 
   return {
     id: requiredText(record, ["id", "_id", "slug"], `product id (${index + 1})`),
@@ -150,7 +186,23 @@ export function normalizeProduct(record: JsonRecord, index: number): Product {
       displayText(firstValue(record, "sellerName", "creatorName")) ??
       (isRecord(seller) ? displayText(firstValue(seller, "name", "username")) : undefined) ??
       "PixelMart creator",
+    sellerId,
     rating,
+    description: displayText(firstValue(record, "description", "fullDescription", "details")),
+    shortDescription: displayText(
+      firstValue(record, "shortDescription", "summary", "subtitle", "tagline"),
+    ),
+    images: imageValues(record, "images", "gallery", "previews", "previewImages"),
+    fileType: displayText(firstValue(record, "fileType", "format", "fileFormat")),
+    fileSize: displayText(firstValue(record, "fileSize", "size", "file_size")),
+    tags: textList(firstValue(record, "tags", "keywords")),
+    updatedAt: displayText(firstValue(record, "updatedAt", "lastUpdated", "updated_at")),
+    salesCount: numericValue(
+      firstValue(record, "salesCount", "totalSales", "downloads", "purchaseCount"),
+    ),
+    reviewCount: numericValue(
+      firstValue(record, "reviewCount", "reviewsCount", "totalReviews"),
+    ),
   };
 }
 

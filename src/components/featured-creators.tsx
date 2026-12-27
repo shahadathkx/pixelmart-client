@@ -77,10 +77,10 @@ export function FeaturedCreators() {
                 ) : null}
               </div>
               <Link
-                href={`/creators/${encodeURIComponent(creator.id)}`}
+                href={`/sellers/${encodeURIComponent(creator.id)}`}
                 className="pm-button pm-button-outline mt-5 w-full"
               >
-                Visit creator
+                Visit seller
               </Link>
             </article>
             </Reveal>
