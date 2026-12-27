@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RoleGuard } from "@/components/auth-guard";
+import { BuyerOverview } from "@/components/buyer-overview";
 import { SellerDashboardGuard } from "@/components/seller-dashboard-guard";
 
 const dashboards = {
@@ -46,7 +47,9 @@ export default async function DashboardRolePage({
   if (!dashboard) notFound();
   const { title, description } = dashboard;
 
-  const content = (
+  const content = dashboardRole === "buyer" ? (
+    <BuyerOverview />
+  ) : (
       <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-16 sm:px-8 md:py-24">
         <p className="section-eyebrow">Your PixelMart space</p>
         <h1 className="section-title">{title}</h1>
