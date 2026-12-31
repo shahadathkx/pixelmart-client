@@ -3,10 +3,22 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { mongoClient } from "@/lib/mongodb";
 
-const authUrl = process.env.BETTER_AUTH_URL;
+const authUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
 const authSecret = process.env.BETTER_AUTH_SECRET;
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+
+const missingEnvironmentVariables = [
+  ["GOOGLE_CLIENT_ID", googleClientId],
+  ["GOOGLE_CLIENT_SECRET", googleClientSecret],
+  ["BETTER_AUTH_URL", authUrl],
+  ["BETTER_AUTH_SECRET", authSecret],
+].flatMap(([name, value]) => (value ? [] : [name]));
+
+if (missingEnvironmentVariables.length > 0) {
+  console.error("[auth] Missing environment variables:", missingEnvironmentVariables);
+}
 
 if (!authUrl || !authSecret || !googleClientId || !googleClientSecret) {
   throw new Error(
@@ -19,9 +31,7 @@ const createAuth = () =>
     appName: "PixelMart",
     baseURL: authUrl,
     secret: authSecret,
-    trustedOrigins: [process.env.NEXT_PUBLIC_APP_URL].filter(
-      (origin): origin is string => Boolean(origin),
-    ),
+    trustedOrigins: [appUrl, authUrl].filter((origin): origin is string => Boolean(origin)),
     database: mongodbAdapter(mongoClient.db(), { client: mongoClient }),
     emailAndPassword: {
       enabled: true,

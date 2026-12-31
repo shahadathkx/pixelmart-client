@@ -13,15 +13,18 @@ export function GoogleLoginButton({ redirectTo }: { redirectTo?: string }) {
     setPending(true);
     try {
       const safeRedirect = getSafeRedirectPath(redirectTo);
-      const callbackURL = `/auth/callback${
-        safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : ""
-      }`;
+      const appURL =
+        process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "") ||
+        window.location.origin;
+      const callbackURL = new URL("/auth/callback", appURL);
+      if (safeRedirect) callbackURL.searchParams.set("redirect", safeRedirect);
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL,
+        callbackURL: callbackURL.toString(),
         disableRedirect: true,
       });
       if (result.error) {
+        console.error("[Google sign-in] Failed:", result);
         toast.error(result.error.message || "Unable to continue with Google.");
       } else if (result.data.url) {
         window.location.assign(result.data.url);
