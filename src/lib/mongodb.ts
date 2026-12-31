@@ -7,19 +7,22 @@ if (!uri) {
 }
 
 const mongoUrl = new URL(uri);
-const databaseName = decodeURIComponent(mongoUrl.pathname.slice(1)) || "test";
+const configuredDatabaseName = decodeURIComponent(mongoUrl.pathname.slice(1));
+const databaseName = configuredDatabaseName || "test";
 
 console.error("[mongodb] Using database:", databaseName);
-if (!mongoUrl.pathname.slice(1)) {
+if (!configuredDatabaseName) {
   console.error("[mongodb] MONGODB_URI has no database path; using the MongoDB default database.");
+  mongoUrl.pathname = `/${encodeURIComponent(databaseName)}`;
 }
+const explicitMongoUri = mongoUrl.toString();
 
 const globalForMongo = globalThis as typeof globalThis & {
   pixelmartMongoClient?: MongoClient;
 };
 
 export const mongoClient =
-  globalForMongo.pixelmartMongoClient ?? new MongoClient(uri);
+  globalForMongo.pixelmartMongoClient ?? new MongoClient(explicitMongoUri);
 
 export const mongoDatabase = mongoClient.db(databaseName);
 

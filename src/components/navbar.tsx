@@ -28,6 +28,7 @@ export function Navbar() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState("");
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export function Navbar() {
       }
 
       setMenuOpen(false);
+      setAccountMenuOpen(false);
       router.push("/");
       router.refresh();
     } catch (error) {
@@ -86,31 +88,65 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="flex items-center gap-2.5">
           {!isPending && session ? (
-            <>
-              <Link href={getDashboardPath(role)} className="pm-button pm-button-outline">
-                {dashboardLabel(role)}
-              </Link>
+            <div className="relative">
               <button
                 type="button"
-                onClick={handleSignOut}
-                className="pm-button pm-button-primary"
+                aria-label="Open account menu"
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setAccountMenuOpen((open) => !open)}
+                className="flex h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-white p-1 pr-3 text-left"
               >
-                Logout
+                {session.user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Profile image is user supplied.
+                  <img src={session.user.image} alt="" className="h-8 w-8 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-white">
+                    {session.user.name.trim().charAt(0).toUpperCase() || "U"}
+                  </span>
+                )}
+                <span className="hidden max-w-36 truncate text-sm font-semibold sm:block">
+                  {session.user.name}
+                </span>
               </button>
-            </>
+              {accountMenuOpen ? (
+                <div role="menu" className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-[var(--line)] bg-white p-2 shadow-xl">
+                  <p className="truncate px-3 py-2 text-xs text-[var(--ink-soft)]">{session.user.email}</p>
+                  <Link
+                    role="menuitem"
+                    href={getDashboardPath(role)}
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setMenuOpen(false);
+                    }}
+                    className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[var(--surface-muted)]"
+                  >
+                    {dashboardLabel(role)}
+                  </Link>
+                  <button
+                    role="menuitem"
+                    type="button"
+                    onClick={handleSignOut}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-[var(--surface-muted)]"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : null}
+            </div>
           ) : !isPending ? (
-            <>
+            <div className="hidden items-center gap-2.5 lg:flex">
               <Link href="/login" className="pm-link px-3 py-2 text-sm font-semibold">
                 Login
               </Link>
               <Link href="/register" className="pm-button pm-button-primary">
                 Register
               </Link>
-            </>
+            </div>
           ) : (
-            <span aria-label="Checking your account" className="h-10 w-24" />
+            <span aria-label="Checking your account" className="hidden h-10 w-24 lg:block" />
           )}
         </div>
 
@@ -171,22 +207,9 @@ export function Navbar() {
             ))}
             <div className="mt-2 flex gap-2 border-t border-[var(--line)] pt-4">
               {!isPending && session ? (
-                <>
-                  <Link
-                    href={getDashboardPath(role)}
-                    onClick={() => setMenuOpen(false)}
-                    className="pm-button pm-button-outline flex-1"
-                  >
-                    {dashboardLabel(role)}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="pm-button pm-button-primary flex-1"
-                  >
-                    Logout
-                  </button>
-                </>
+                <p className="px-3 py-3 text-sm text-[var(--ink-soft)]">
+                  Signed in as <span className="font-semibold text-[var(--foreground)]">{session.user.name}</span>. Use the account menu for your dashboard and sign-out.
+                </p>
               ) : !isPending ? (
                 <>
                   <Link

@@ -2,16 +2,38 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { GoogleLoginButton } from "@/components/google-login-button";
 import { AuthCard, errorMessage, fieldClass } from "@/components/auth-form-shared";
 import { authClient } from "@/lib/auth-client";
-import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
+import { useAuth } from "@/hooks/use-auth";
+import { getDashboardPath } from "@/lib/auth-redirect";
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
+  const { session, isPending: sessionPending } = useAuth();
   const [pending, setPending] = useState(false);
+  const redirectStarted = useRef(false);
+
+  useEffect(() => {
+    if (sessionPending || !session || redirectStarted.current) return;
+    redirectStarted.current = true;
+
+    const redirectToDashboard = async () => {
+      let role: string | undefined = session.user.role;
+      if (!role) {
+        const refreshedSession = await authClient.getSession({
+          fetchOptions: { cache: "no-store" },
+        });
+        role = refreshedSession.data?.user.role;
+      }
+      router.replace(getDashboardPath(role));
+      router.refresh();
+    };
+
+    void redirectToDashboard();
+  }, [router, session, sessionPending]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,16 +50,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       }
 
       toast.success("You’re signed in.");
-      const safeRedirect = getSafeRedirectPath(redirectTo);
-      const currentSession = await authClient.getSession();
-      let role = currentSession.data?.user.role;
+      let role = session?.user.role;
       if (!role) {
-        const session = await authClient.getSession({
+        const refreshedSession = await authClient.getSession({
           fetchOptions: { cache: "no-store" },
         });
-        role = session.data?.user.role;
+        role = refreshedSession.data?.user.role;
       }
-      router.replace(safeRedirect || getDashboardPath(role));
+      redirectStarted.current = true;
+      router.replace(getDashboardPath(role));
       router.refresh();
     } catch (error) {
       toast.error(errorMessage(error));

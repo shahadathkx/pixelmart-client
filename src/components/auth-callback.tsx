@@ -5,13 +5,9 @@ import { useRouter } from "next/navigation";
 import Loading from "@/app/loading";
 import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/hooks/use-auth";
-import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
+import { getDashboardPath } from "@/lib/auth-redirect";
 
-export default function AuthCallback({
-  redirectTo,
-}: {
-  redirectTo?: string;
-}) {
+export default function AuthCallback() {
   const { session, isPending } = useAuth();
   const router = useRouter();
 
@@ -30,11 +26,11 @@ export default function AuthCallback({
         });
         role = refreshedSession.data?.user.role;
       }
-      router.replace(getSafeRedirectPath(redirectTo) || getDashboardPath(role));
+      router.replace(getDashboardPath(role));
       router.refresh();
     };
     void resolveDestination();
-  }, [isPending, redirectTo, router, session]);
+  }, [isPending, router, session]);
 
   return <Loading />;
 }

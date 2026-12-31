@@ -6,7 +6,8 @@ import type { getAuth } from "@/lib/auth";
 
 export const authClient = createAuthClient({
   baseURL:
-    process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "") ||
-    (typeof window !== "undefined" ? window.location.origin : undefined),
+    typeof window !== "undefined"
+      ? window.location.origin
+      : process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, ""),
   plugins: [inferAdditionalFields<ReturnType<typeof getAuth>>(), jwtClient()],
 });
