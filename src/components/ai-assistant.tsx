@@ -74,15 +74,13 @@ export function AiAssistant() {
     try {
       const response = await apiFetch<unknown>(
         "/api/ai/recommend",
-        { method: "POST", body: JSON.stringify({ prompt: request }) },
-        { auth: false },
+        { method: "POST", body: JSON.stringify({ prompt: request }), auth: "none" },
       );
       if (!response.success) throw new Error(response.message);
       setRecommendations(recommendationsFrom(response.data));
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Something went wrong while finding recommendations.";
       setError(message);
-      toast.error("We couldn’t find recommendations right now. Please try again.");
     } finally {
       setLoading(false);
     }

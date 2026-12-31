@@ -126,7 +126,7 @@ export function SellerProductForm() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<unknown>("/api/categories", {}, { auth: false })
+    apiFetch<unknown>("/api/categories", { auth: "none" })
       .then((response) => {
         if (!response.success) throw new Error(response.message);
         const values = categoriesFrom(response.data);

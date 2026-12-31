@@ -112,6 +112,13 @@ function paginationFrom(value: unknown, currentPage: number): CatalogPagination 
   };
 }
 
+function getRequestError(cause: unknown, fallback: string) {
+  if (cause instanceof TypeError && /fetch|network/i.test(cause.message)) {
+    return "Marketplace data is unavailable right now. Please try again later.";
+  }
+  return cause instanceof Error ? cause.message : fallback;
+}
+
 export function ExploreCatalog() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -120,8 +127,15 @@ export function ExploreCatalog() {
     () => filtersFromParams(new URLSearchParams(search)),
     [search],
   );
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const [categoryAttempt, setCategoryAttempt] = useState(0);
+  const [categoryResult, setCategoryResult] = useState<{
+    attempt: number;
+    categories: Category[];
+    error: string | null;
+  } | null>(null);
+  const categoryLoading = categoryResult?.attempt !== categoryAttempt;
+  const categories = categoryLoading ? [] : categoryResult?.categories ?? [];
+  const categoryError = categoryLoading ? null : categoryResult?.error ?? null;
   const [retry, setRetry] = useState(0);
   const query = useMemo(() => paramsFromFilters(filters).toString(), [filters]);
   const requestKey = `${query}:${retry}`;
@@ -145,28 +159,36 @@ export function ExploreCatalog() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<unknown>("/api/categories", {}, { auth: false })
+    apiFetch<unknown>("/api/categories", { auth: "none" })
       .then((response) => {
         if (!response.success) throw new Error(response.message);
-        if (active) setCategories(categoriesFrom(response.data));
+        if (active) {
+          setCategoryResult({
+            attempt: categoryAttempt,
+            categories: categoriesFrom(response.data),
+            error: null,
+          });
+        }
       })
       .catch((cause: unknown) => {
         if (active) {
-          setCategoryError(
-            cause instanceof Error ? cause.message : "Unable to load categories.",
-          );
+          setCategoryResult({
+            attempt: categoryAttempt,
+            categories: [],
+            error: getRequestError(cause, "Unable to load categories."),
+          });
         }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [categoryAttempt]);
 
   useEffect(() => {
     let active = true;
     const requestParams = new URLSearchParams(query);
     requestParams.set("limit", "12");
-    apiFetch<unknown>(`/api/products?${requestParams.toString()}`, {}, { auth: false })
+    apiFetch<unknown>(`/api/products?${requestParams.toString()}`, { auth: "none" })
       .then((response) => {
         if (!response.success) throw new Error(response.message);
         const payload = response.data;
@@ -201,7 +223,7 @@ export function ExploreCatalog() {
               hasNextPage: false,
               hasPreviousPage: false,
             },
-            error: cause instanceof Error ? cause.message : "Unable to load products.",
+            error: getRequestError(cause, "Unable to load products."),
           });
         }
       });
@@ -254,11 +276,19 @@ export function ExploreCatalog() {
               className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--line)] bg-white px-3 text-sm text-[var(--foreground)]"
             >
               <option value="">All categories</option>
+              {categoryLoading ? <option disabled>Loading categories…</option> : null}
               {categories.map((category) => (
                 <option key={category.value} value={category.value}>{category.label}</option>
               ))}
             </select>
-            {categoryError ? <span role="alert" className="mt-1 block font-normal text-red-700">{categoryError}</span> : null}
+            {categoryError ? (
+              <span role="alert" className="mt-1 block font-normal text-red-700">
+                {categoryError}
+                <button type="button" className="ml-2 font-semibold underline" onClick={() => setCategoryAttempt((count) => count + 1)}>
+                  Try again
+                </button>
+              </span>
+            ) : null}
           </label>
           <fieldset className="grid grid-cols-2 gap-2">
             <legend className="text-xs font-semibold text-[var(--ink-soft)]">Price range</legend>
@@ -326,7 +356,7 @@ export function ExploreCatalog() {
         <h2 className="font-[family-name:var(--font-heading)] text-xl font-semibold">
           Products
         </h2>
-        {!isLoading ? (
+        {!isLoading && !error ? (
           <p className="text-sm text-[var(--ink-soft)]">
             {pagination?.totalItems ?? products.length} found
           </p>
@@ -352,7 +382,7 @@ export function ExploreCatalog() {
         </div>
       ) : products.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--line)] px-6 py-12 text-center">
-          <h2 className="font-[family-name:var(--font-heading)] text-xl font-semibold">No products match these filters</h2>
+          <h2 className="font-[family-name:var(--font-heading)] text-xl font-semibold">No products match your filters</h2>
           <p className="mt-2 text-sm text-[var(--ink-soft)]">Try changing your search or clearing one of the filters.</p>
           <button type="button" className="pm-button pm-button-outline mt-5" onClick={clearFilters}>
             Clear filters

@@ -37,13 +37,14 @@ function readPagination(value: unknown, page: number): Pagination {
 
 export function ProductReviews({ productId }: { productId: string }) {
   const [page, setPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: string;
     reviews: CustomerReview[];
     pagination: Pagination;
     error: string | null;
   } | null>(null);
-  const requestKey = `${productId}:${page}`;
+  const requestKey = `${productId}:${page}:${attempt}`;
   const isLoading = result?.key !== requestKey;
   const reviews = isLoading ? [] : result?.reviews ?? [];
   const pagination = isLoading ? null : result?.pagination ?? null;
@@ -53,8 +54,7 @@ export function ProductReviews({ productId }: { productId: string }) {
     let active = true;
     apiFetch<unknown>(
       `/api/products/${encodeURIComponent(productId)}/reviews?page=${page}&limit=5`,
-      {},
-      { auth: false },
+      { auth: "none" },
     )
       .then((response) => {
         if (!response.success) throw new Error(response.message);
@@ -98,7 +98,7 @@ export function ProductReviews({ productId }: { productId: string }) {
     return () => {
       active = false;
     };
-  }, [page, productId, requestKey]);
+  }, [attempt, page, productId, requestKey]);
 
   return (
     <section className="mt-14 border-t border-[var(--line)] pt-8" aria-labelledby="product-reviews-heading">
@@ -115,7 +115,12 @@ export function ProductReviews({ productId }: { productId: string }) {
       </div>
 
       {error ? (
-        <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-white p-4 text-sm text-red-700">{error}</p>
+        <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-white p-4 text-sm text-red-700">
+          <p>{error}</p>
+          <button type="button" className="pm-button pm-button-outline mt-4" onClick={() => setAttempt((value) => value + 1)}>
+            Try again
+          </button>
+        </div>
       ) : isLoading ? (
         <div role="status" aria-label="Loading reviews" className="mt-5 grid gap-3 md:grid-cols-2">
           {[0, 1, 2, 3].map((item) => (

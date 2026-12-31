@@ -122,8 +122,7 @@ export function CheckoutPage({ productId }: { productId?: string }) {
         if (productId) {
           const response = await apiFetch<unknown>(
             `/api/products/${encodeURIComponent(productId)}`,
-            {},
-            { auth: false },
+            { auth: "none" },
           );
           if (!response.success) throw new Error(response.message);
           rawData = response.data;

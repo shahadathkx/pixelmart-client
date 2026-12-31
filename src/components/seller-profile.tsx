@@ -77,8 +77,8 @@ export function SellerProfile({ sellerId }: { sellerId: string }) {
     let active = true;
     const id = encodeURIComponent(sellerId);
     Promise.all([
-      apiFetch<unknown>(`/api/sellers/${id}`, {}, { auth: false }),
-      apiFetch<unknown>(`/api/sellers/${id}/products?status=approved`, {}, { auth: false }),
+      apiFetch<unknown>(`/api/sellers/${id}`, { auth: "none" }),
+      apiFetch<unknown>(`/api/sellers/${id}/products?status=approved`, { auth: "none" }),
     ])
       .then(([sellerResponse, productsResponse]) => {
         if (!sellerResponse.success || !productsResponse.success) {

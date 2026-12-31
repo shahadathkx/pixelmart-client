@@ -143,7 +143,7 @@ export async function fetchApiList<T>(
   keys: string[],
   normalize: (record: JsonRecord, index: number) => T,
 ): Promise<T[]> {
-  const response = await apiFetch<unknown>(path, {}, { auth: false });
+  const response = await apiFetch<unknown>(path, { auth: "none" });
   if (!response.success) {
     throw new Error(response.message);
   }

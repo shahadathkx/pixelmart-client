@@ -10,11 +10,11 @@ function isRecord(value: unknown): value is JsonRecord {
 }
 
 const fetchProductRecord = cache(async (id: string): Promise<JsonRecord | null> => {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
   if (!baseUrl) throw new Error("NEXT_PUBLIC_API_URL must be configured.");
 
   const response = await fetch(
-    `${baseUrl.replace(/\/+$/, "")}/api/products/${encodeURIComponent(id)}`,
+    `${baseUrl}/api/products/${encodeURIComponent(id)}`,
     { headers: { Accept: "application/json" }, cache: "no-store" },
   );
   if (response.status === 404) return null;
