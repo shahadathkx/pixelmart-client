@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { apiFetch } from "@/lib/api";
+import { AuthRequiredError, apiFetch } from "@/lib/api";
+import { useAuth } from "@/hooks/use-auth";
 import { normalizeCommerceItems, type CommerceItem } from "@/lib/commerce-data";
 
 function formatPrice(value: number, currency: string) {
@@ -19,44 +20,44 @@ function formatPrice(value: number, currency: string) {
 }
 
 export function CartPage() {
+  const { session, isPending: sessionPending } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: number;
     items: CommerceItem[];
     error: string | null;
   } | null>(null);
-  const isLoading = result?.key !== attempt;
+  const isLoading = sessionPending || (Boolean(session) && result?.key !== attempt);
   const items = isLoading ? [] : result?.items ?? [];
   const error = isLoading ? null : result?.error ?? null;
 
   useEffect(() => {
+    if (sessionPending || !session) return;
     let active = true;
-    const toastId = toast.loading("Loading your cart...");
-    apiFetch<unknown>("/api/cart")
+    apiFetch<unknown>("/api/cart", { auth: "required" })
       .then((response) => {
         if (!response.success) throw new Error(response.message);
         const cartItems = normalizeCommerceItems(response.data, ["items", "cartItems"]);
         if (active) setResult({ key: attempt, items: cartItems, error: null });
       })
       .catch((cause: unknown) => {
+        if (cause instanceof AuthRequiredError) return;
         if (active) {
           const message = cause instanceof Error ? cause.message : "Unable to load your cart.";
           setResult({ key: attempt, items: [], error: message });
-          toast.error(message);
         }
-      })
-      .finally(() => toast.dismiss(toastId));
+      });
 
     return () => {
       active = false;
-      toast.dismiss(toastId);
     };
-  }, [attempt]);
+  }, [attempt, session, sessionPending]);
 
   async function removeItem(productId: string) {
     const toastId = toast.loading("Removing item...");
     try {
       await apiFetch<unknown>("/api/cart", {
+        auth: "required",
         method: "DELETE",
         body: JSON.stringify({ productId }),
       });
@@ -80,11 +81,17 @@ export function CartPage() {
       <p className="section-eyebrow">Ready when you are</p>
       <h1 className="section-title">Your cart</h1>
 
-      {isLoading ? (
+      {sessionPending || isLoading ? (
         <div role="status" aria-label="Loading cart" className="mt-8 space-y-3">
           {[0, 1, 2].map((item) => (
             <div key={item} className="h-28 animate-pulse rounded-2xl bg-[var(--surface-muted)]" />
           ))}
+        </div>
+      ) : !session ? (
+        <div className="mt-8 rounded-2xl border border-[var(--line)] bg-white p-6 text-center">
+          <h2 className="font-[family-name:var(--font-heading)] text-xl font-semibold">Log in to see your cart</h2>
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">Your cart is waiting for you when you sign in.</p>
+          <Link href="/login?redirect=%2Fcart" className="pm-button pm-button-primary mt-5">Log in</Link>
         </div>
       ) : error ? (
         <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-white p-6 text-red-700">

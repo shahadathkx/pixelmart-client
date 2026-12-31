@@ -4,48 +4,49 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/product-card";
-import { apiFetch } from "@/lib/api";
+import { AuthRequiredError, apiFetch } from "@/lib/api";
+import { useAuth } from "@/hooks/use-auth";
 import { normalizeCommerceItems, type CommerceItem } from "@/lib/commerce-data";
 
 export function WishlistPage() {
+  const { session, isPending: sessionPending } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: number;
     items: CommerceItem[];
     error: string | null;
   } | null>(null);
-  const isLoading = result?.key !== attempt;
+  const isLoading = sessionPending || (Boolean(session) && result?.key !== attempt);
   const items = isLoading ? [] : result?.items ?? [];
   const error = isLoading ? null : result?.error ?? null;
 
   useEffect(() => {
+    if (sessionPending || !session) return;
     let active = true;
-    const loadingToast = toast.loading("Loading your wishlist...");
-    apiFetch<unknown>("/api/wishlist")
+    apiFetch<unknown>("/api/wishlist", { auth: "required" })
       .then((response) => {
         if (!response.success) throw new Error(response.message);
         const wishlistItems = normalizeCommerceItems(response.data, ["items", "wishlist"]);
         if (active) setResult({ key: attempt, items: wishlistItems, error: null });
       })
       .catch((cause: unknown) => {
+        if (cause instanceof AuthRequiredError) return;
         if (active) {
           const message = cause instanceof Error ? cause.message : "Unable to load your wishlist.";
           setResult({ key: attempt, items: [], error: message });
-          toast.error(message);
         }
-      })
-      .finally(() => toast.dismiss(loadingToast));
+      });
 
     return () => {
       active = false;
-      toast.dismiss(loadingToast);
     };
-  }, [attempt]);
+  }, [attempt, session, sessionPending]);
 
   async function removeItem(productId: string) {
     const loadingToast = toast.loading("Removing from wishlist...");
     try {
       await apiFetch<unknown>("/api/wishlist", {
+        auth: "required",
         method: "DELETE",
         body: JSON.stringify({ productId }),
       });
@@ -63,11 +64,17 @@ export function WishlistPage() {
       <p className="section-eyebrow">Saved for later</p>
       <h1 className="section-title">Your wishlist</h1>
 
-      {isLoading ? (
+      {sessionPending || isLoading ? (
         <div role="status" aria-label="Loading wishlist" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((item) => (
             <div key={item} className="aspect-[4/3] animate-pulse rounded-2xl bg-[var(--surface-muted)]" />
           ))}
+        </div>
+      ) : !session ? (
+        <div className="mt-8 rounded-2xl border border-[var(--line)] bg-white p-6 text-center">
+          <h2 className="font-[family-name:var(--font-heading)] text-xl font-semibold">Log in to see your wishlist</h2>
+          <p className="mt-2 text-sm text-[var(--ink-soft)]">Sign in to find your saved products.</p>
+          <Link href="/login?redirect=%2Fwishlist" className="pm-button pm-button-primary mt-5">Log in</Link>
         </div>
       ) : error ? (
         <div role="alert" className="mt-8 rounded-2xl border border-red-200 bg-white p-6 text-red-700">
