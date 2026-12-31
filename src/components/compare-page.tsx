@@ -2,11 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { normalizeCommerceItems, type CommerceItem } from "@/lib/commerce-data";
+import {
+  getComparedProductIds,
+  removeComparedProduct,
+} from "@/lib/compare-storage";
+import { isJsonRecord } from "@/lib/commerce-data";
+import { normalizeProduct, type Product } from "@/lib/home-data";
 
 const maximumCompareItems = 3;
+
+function productRecordFrom(data: unknown): Record<string, unknown> {
+  const record =
+    isJsonRecord(data) && isJsonRecord(data.product)
+      ? data.product
+      : isJsonRecord(data) && isJsonRecord(data.item)
+        ? data.item
+        : data;
+  if (!isJsonRecord(record)) throw new Error("The API returned an invalid product.");
+  return record;
+}
 
 function formatPrice(value: number, currency: string) {
   try {
@@ -24,7 +39,7 @@ export function ComparePage() {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: number;
-    items: CommerceItem[];
+    items: Product[];
     error: string | null;
   } | null>(null);
   const isLoading = result?.key !== attempt;
@@ -33,46 +48,45 @@ export function ComparePage() {
 
   useEffect(() => {
     let active = true;
-    const loadingToast = toast.loading("Loading comparison...");
-    apiFetch<unknown>("/api/compare?limit=3")
-      .then((response) => {
-        if (!response.success) throw new Error(response.message);
-        const compared = normalizeCommerceItems(response.data, ["items", "products", "compareItems"]);
-        if (active) {
-          if (compared.length > maximumCompareItems) {
-            toast.error("Compare supports up to 3 products. Showing the first 3.");
-          }
-          setResult({ key: attempt, items: compared, error: null });
-        }
+    const loadProducts = async () => {
+      const productIds = getComparedProductIds();
+      return Promise.all(
+        productIds.map(async (id, index) => {
+          const response = await apiFetch<unknown>(
+            `/api/products/${encodeURIComponent(id)}`,
+            { auth: "none" },
+          );
+          if (!response.success) throw new Error(response.message);
+          return normalizeProduct(productRecordFrom(response.data), index);
+        }),
+      );
+    };
+    loadProducts()
+      .then((products) => {
+        if (active) setResult({ key: attempt, items: products, error: null });
       })
       .catch((cause: unknown) => {
         if (active) {
           const message = cause instanceof Error ? cause.message : "Unable to load comparison.";
           setResult({ key: attempt, items: [], error: message });
-          toast.error(message);
         }
-      })
-      .finally(() => toast.dismiss(loadingToast));
+      });
 
     return () => {
       active = false;
-      toast.dismiss(loadingToast);
     };
   }, [attempt]);
 
-  async function removeItem(productId: string) {
-    const loadingToast = toast.loading("Removing product...");
+  function removeItem(productId: string) {
     try {
-      await apiFetch<unknown>("/api/compare", {
-        method: "DELETE",
-        body: JSON.stringify({ productId }),
-      });
-      toast.success("Removed from comparison.");
+      removeComparedProduct(productId);
       setAttempt((current) => current + 1);
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "Unable to update comparison.");
-    } finally {
-      toast.dismiss(loadingToast);
+      setResult({
+        key: attempt,
+        items,
+        error: cause instanceof Error ? cause.message : "Unable to update comparison.",
+      });
     }
   }
 
@@ -102,7 +116,7 @@ export function ComparePage() {
             <thead>
               <tr className="border-b border-[var(--line)]">
                 <th scope="col" className="w-40 p-4 text-[var(--ink-soft)]">Product</th>
-                {items.map(({ product }) => (
+                {items.map((product) => (
                   <th scope="col" key={product.id} className="min-w-52 p-4 align-top">
                     <Link href={`/products/${encodeURIComponent(product.id)}`} className="pm-link font-semibold hover:underline">
                       {product.name}
@@ -121,7 +135,7 @@ export function ComparePage() {
             <tbody>
               <tr className="border-b border-[var(--line)]">
                 <th scope="row" className="p-4 text-[var(--ink-soft)]">Price</th>
-                {items.map(({ product }) => (
+                {items.map((product) => (
                   <td key={product.id} className="p-4 font-semibold">
                     {formatPrice(product.discountPrice ?? product.price, product.currency)}
                   </td>
@@ -129,15 +143,15 @@ export function ComparePage() {
               </tr>
               <tr className="border-b border-[var(--line)]">
                 <th scope="row" className="p-4 text-[var(--ink-soft)]">Category</th>
-                {items.map(({ product }) => <td key={product.id} className="p-4">{product.category}</td>)}
+                {items.map((product) => <td key={product.id} className="p-4">{product.category}</td>)}
               </tr>
               <tr className="border-b border-[var(--line)]">
                 <th scope="row" className="p-4 text-[var(--ink-soft)]">File type</th>
-                {items.map(({ product }) => <td key={product.id} className="p-4">{product.fileType ?? "—"}</td>)}
+                {items.map((product) => <td key={product.id} className="p-4">{product.fileType ?? "—"}</td>)}
               </tr>
               <tr className="border-b border-[var(--line)]">
                 <th scope="row" className="p-4 text-[var(--ink-soft)]">Rating</th>
-                {items.map(({ product }) => (
+                {items.map((product) => (
                   <td key={product.id} className="p-4">
                     {product.rating === undefined ? "New" : `★ ${product.rating.toFixed(1)} / 5`}
                   </td>
@@ -145,7 +159,7 @@ export function ComparePage() {
               </tr>
               <tr>
                 <th scope="row" className="p-4 text-[var(--ink-soft)]">Seller</th>
-                {items.map(({ product }) => (
+                {items.map((product) => (
                   <td key={product.id} className="p-4">
                     {product.sellerId ? (
                       <Link href={`/sellers/${encodeURIComponent(product.sellerId)}`} className="pm-link text-[var(--primary)] hover:underline">
