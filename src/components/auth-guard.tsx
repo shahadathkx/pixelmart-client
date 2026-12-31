@@ -25,13 +25,13 @@ export function AuthGuard({ children, roles }: AuthGuardProps) {
       return;
     }
 
-    if (roles && !roles.includes(session.user.role ?? "buyer")) {
+    if (roles && !roles.includes(session.user.role ?? "")) {
       router.replace("/unauthorized");
     }
   }, [isPending, pathname, roles, router, session]);
 
   if (isPending || !session) return <Loading />;
-  if (roles && !roles.includes(session.user.role ?? "buyer")) return <Loading />;
+  if (roles && !roles.includes(session.user.role ?? "")) return <Loading />;
 
   return children;
 }

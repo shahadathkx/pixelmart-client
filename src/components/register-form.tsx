@@ -56,7 +56,15 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
 
       toast.success("Account created. Welcome to PixelMart!");
       const safeRedirect = getSafeRedirectPath(redirectTo);
-      router.replace(safeRedirect || getDashboardPath(result.data.user.role));
+      const currentSession = await authClient.getSession();
+      let role = currentSession.data?.user.role;
+      if (!role) {
+        const session = await authClient.getSession({
+          fetchOptions: { cache: "no-store" },
+        });
+        role = session.data?.user.role;
+      }
+      router.replace(safeRedirect || getDashboardPath(role));
       router.refresh();
     } catch (error) {
       toast.error(errorMessage(error));

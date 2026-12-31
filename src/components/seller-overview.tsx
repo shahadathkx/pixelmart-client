@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { firstValue, sellerNumber, sellerText } from "@/lib/seller-data";
 import { isJsonRecord } from "@/lib/commerce-data";
@@ -135,7 +134,13 @@ function SalesChart({ title, data, currency, color, valueLabel }: {
 }
 
 export function SellerOverview() {
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ data?: Overview; error?: string } | null>(null);
+
+  function retry() {
+    setResult(null);
+    setAttempt((value) => value + 1);
+  }
 
   useEffect(() => {
     let active = true;
@@ -149,13 +154,12 @@ export function SellerOverview() {
         const message = cause instanceof Error ? cause.message : "Unable to load seller dashboard stats.";
         if (active) {
           setResult({ error: message });
-          toast.error(message);
         }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (!result) {
     return <div role="status" aria-label="Loading seller dashboard" className="space-y-5">
@@ -164,7 +168,19 @@ export function SellerOverview() {
     </div>;
   }
   if (result.error || !result.data) {
-    return <div role="alert" className="rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-700">{result.error}</div>;
+    return (
+      <div className="space-y-5">
+        <div aria-label="Seller statistics unavailable" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-[var(--surface-muted)]" />)}
+        </div>
+        <div role="alert" className="rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-700">
+          <p>{result.error ?? "Unable to load seller dashboard stats."}</p>
+          <button type="button" className="pm-button pm-button-outline mt-4" onClick={retry}>
+            Retry
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const { data } = result;

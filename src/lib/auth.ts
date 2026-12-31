@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
-import { mongoClient } from "@/lib/mongodb";
+import { mongoClient, mongoDatabase } from "@/lib/mongodb";
 
 const authUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -32,7 +32,12 @@ const createAuth = () =>
     baseURL: authUrl,
     secret: authSecret,
     trustedOrigins: [appUrl, authUrl].filter((origin): origin is string => Boolean(origin)),
-    database: mongodbAdapter(mongoClient.db(), { client: mongoClient }),
+    database: mongodbAdapter(mongoDatabase, { client: mongoClient }),
+    session: {
+      cookieCache: {
+        enabled: false,
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
@@ -50,11 +55,13 @@ const createAuth = () =>
           type: "string",
           defaultValue: "buyer",
           input: false,
+          returned: true,
         },
         status: {
           type: "string",
           defaultValue: "active",
           input: false,
+          returned: true,
         },
         phone: {
           type: "string",

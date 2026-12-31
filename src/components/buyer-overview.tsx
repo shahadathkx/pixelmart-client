@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { isJsonRecord } from "@/lib/commerce-data";
 
@@ -111,7 +110,13 @@ function formattedDate(value?: string) {
 }
 
 export function BuyerOverview() {
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ data?: OverviewData; error?: string } | null>(null);
+
+  function retry() {
+    setResult(null);
+    setAttempt((value) => value + 1);
+  }
 
   useEffect(() => {
     let active = true;
@@ -125,13 +130,12 @@ export function BuyerOverview() {
         const message = cause instanceof Error ? cause.message : "Unable to load your dashboard.";
         if (active) {
           setResult({ error: message });
-          toast.error(message);
         }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (!result) {
     return (
@@ -147,7 +151,19 @@ export function BuyerOverview() {
   }
 
   if (result.error || !result.data) {
-    return <p role="alert" className="rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-700">{result.error}</p>;
+    return (
+      <div className="space-y-5">
+        <div aria-label="Buyer statistics unavailable" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-[var(--surface-muted)]" />)}
+        </div>
+        <div role="alert" className="rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-700">
+          <p>{result.error ?? "Unable to load your dashboard."}</p>
+          <button type="button" className="pm-button pm-button-outline mt-4" onClick={retry}>
+            Retry
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const { data } = result;
