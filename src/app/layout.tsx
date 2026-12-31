@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<main className="flex flex-1 flex-col">{children}</main>}>
           <AppChrome>{children}</AppChrome>
         </Suspense>
-        <Toaster position="top-right" richColors />
+        <Toaster position="bottom-right" richColors />
       </body>
     </html>
   );
