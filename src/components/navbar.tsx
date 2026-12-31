@@ -26,7 +26,7 @@ function dashboardLabel(role: string | undefined) {
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState("");
@@ -89,7 +89,11 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          {!isPending && session ? (
+          {!isPending && error ? (
+            <span role="alert" className="max-w-56 text-xs text-red-700 sm:max-w-sm">
+              Session error: {error.message || "Unable to load your session."}
+            </span>
+          ) : !isPending && session ? (
             <div className="relative">
               <button
                 type="button"
@@ -136,7 +140,7 @@ export function Navbar() {
                 </div>
               ) : null}
             </div>
-          ) : !isPending ? (
+          ) : !isPending && !error ? (
             <div className="hidden items-center gap-2.5 lg:flex">
               <Link href="/login" className="pm-link px-3 py-2 text-sm font-semibold">
                 Login
@@ -210,7 +214,7 @@ export function Navbar() {
                 <p className="px-3 py-3 text-sm text-[var(--ink-soft)]">
                   Signed in as <span className="font-semibold text-[var(--foreground)]">{session.user.name}</span>. Use the account menu for your dashboard and sign-out.
                 </p>
-              ) : !isPending ? (
+              ) : !isPending && !error ? (
                 <>
                   <Link
                     href="/login"

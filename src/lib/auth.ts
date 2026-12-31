@@ -9,20 +9,23 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
 
+if (!authSecret) {
+  throw new Error("Missing required environment variable: BETTER_AUTH_SECRET.");
+}
+
 const missingEnvironmentVariables = [
   ["GOOGLE_CLIENT_ID", googleClientId],
   ["GOOGLE_CLIENT_SECRET", googleClientSecret],
   ["BETTER_AUTH_URL", authUrl],
-  ["BETTER_AUTH_SECRET", authSecret],
 ].flatMap(([name, value]) => (value ? [] : [name]));
 
 if (missingEnvironmentVariables.length > 0) {
   console.error("[auth] Missing environment variables:", missingEnvironmentVariables);
 }
 
-if (!authUrl || !authSecret || !googleClientId || !googleClientSecret) {
+if (!authUrl || !googleClientId || !googleClientSecret) {
   throw new Error(
-    "BETTER_AUTH_URL, BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET must be configured.",
+    "BETTER_AUTH_URL, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET must be configured.",
   );
 }
 

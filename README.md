@@ -38,7 +38,12 @@ npm run build
 npm run start
 ```
 
-## Environment variables
+## Environment
+
+`BETTER_AUTH_SECRET` must be identical in every environment that uses the same
+MongoDB database. Better Auth uses it to encrypt the JWT plugin keys stored in
+the `jwks` collection. If the secret changes, empty the `jwks` collection
+before using authentication with the new secret.
 
 | Variable | Purpose |
 | --- | --- |
